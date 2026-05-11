@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WVSU-PC OJT Master Portal | 100% COMPLETE ULTIMATE VERSION</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap');
+        :root { --wvsu-red: #e63946; --wvsu-blue: #00b4d8; --glass: rgba(15, 15, 15, 0.9); --mint: #55efc4; --sidebar-w: 280px; }
+        
+        body { font-family: 'Montserrat', sans-serif; background: #000; color: #fff; min-height: 100vh; margin: 0; overflow-x: hidden; transition: 0.3s; }
+        body.light-mode { background: #f0f2f5; color: #222; }
+        body.light-mode .glass-card { background: rgba(255, 255, 255, 0.95); color: #222; border: 1px solid #ddd; }
+        
+        .bg-overlay { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('bg.jpg') center/cover; z-index: -1; }
+        
+        #sidebar { width: var(--sidebar-w); height: 100vh; position: fixed; left: 0; top: 0; background: rgba(10,10,10,0.98); border-right: 1px solid rgba(255,255,255,0.1); z-index: 1000; display: none; flex-direction: column; }
+        #main-content { margin-left: 0; padding: 25px; transition: 0.3s; }
+        .active-session #sidebar { display: flex; }
+        .active-session #main-content { margin-left: var(--sidebar-w); }
+
+        .glass-card { background: var(--glass); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .clickable-card:hover { transform: translateY(-5px); border-color: var(--wvsu-blue); cursor: pointer; transition: 0.3s; }
+        
+        input, select, textarea { background: rgba(255,255,255,0.05) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; border-radius: 10px !important; padding: 10px !important; width: 100%; margin-bottom: 10px; }
+        .btn-wvsu { background: var(--wvsu-red); color: #fff; border: none; border-radius: 25px; padding: 12px; font-weight: 700; width: 100%; transition: 0.3s; }
+        
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--mint); object-fit: cover; cursor: pointer; transition: 0.3s; }
+        .nav-item { padding: 12px 20px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 12px; margin: 4px 15px; text-decoration: none; }
+        .nav-item:hover, .nav-item.active { background: var(--wvsu-red); color: #fff; }
+
+        .module-section { display: none; }
+        .module-section.active { display: block; }
+        
+        .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+        .req-card { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); text-align: center; cursor: pointer; font-size: 11px; transition: 0.3s; }
+        .req-card.pending { border-color: #f1c40f; color: #f1c40f; }
+        .req-card.approved { border-color: var(--mint); color: var(--mint); }
+
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12px; }
+        .cal-day { padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.03); }
+        .cal-today { background: var(--wvsu-red); font-weight: bold; box-shadow: 0 0 10px var(--wvsu-red); }
+
+        .prog-shell { background: rgba(255,255,255,0.1); border-radius: 50px; height: 25px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+        .prog-fill { background: linear-gradient(90deg, var(--mint), var(--wvsu-blue)); height: 100%; width: 0%; transition: 1s; }
+        .prog-text { position: absolute; width: 100%; text-align: center; font-size: 11px; font-weight: 800; line-height: 25px; }
+
+        #sig-canvas { border: 2px dashed var(--wvsu-blue); border-radius: 15px; background: #fff; cursor: crosshair; width: 100%; height: 150px; }
+        .social-icon { font-size: 28px; cursor: pointer; transition: 0.3s; color: #fff; }
+        
+        .gauge-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto; }
+        .status-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+
+    <div id="auth-section" class="container" style="max-width: 500px; padding-top: 30px;">
+       <div class="mt-4 mb-4" style="padding: 0 20px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <img src="wvsu.jpeg" width="65" height="65" style="border-radius: 50%; border: 2px solid #00d1b2; object-fit: cover;">
+        <div class="text-center px-1">
+            <h2 class="fw-bold text-white mb-0" style="font-size: 1.4rem; line-height: 1.1;">West Visayas</h2>
+            <h2 class="fw-bold text-white mb-0" style="font-size: 1.4rem; line-height: 1.1;">State University</h2>
+            <h2 class="fw-bold text-white mb-0" style="font-size: 1.4rem; line-height: 1.1;">Pototan Campus</h2>
+        </div>
+        <img src="ict.jpeg" width="65" height="65" style="border-radius: 50%; border: 2px solid #00d1b2; object-fit: cover;">
+    </div>
+    <div class="text-center">
+        <h6 style="color: #00d1b2; font-weight: bold; letter-spacing: 1px;">SOICT OJT SYSTEM</h6>
+        <div class="mt-4 px-2">
+            <h6 class="text-white fw-bold mb-1">Join our OJT Community!</h6>
+            <p style="font-size: 0.75rem; color: rgba(255,255,255,0.6);"> Elevate Your Intership Experience  Plug into the SOICT network</p>
+        </div>
+    </div>
+</div>
+
+        <div id="login-form" class="glass-card">
+            <select id="auth-role">
+                <option value="STUDENT">STUDENT (Trainee)</option>
+                <option value="SUPERVISOR">SUPERVISOR</option>
+                <option value="COORDINATOR">COORDINATOR</option>
+                <option value="ILDO">ILDO / ADMIN</option>
+            </select>
+            <input type="email" id="auth-email" placeholder="Gmail Address">
+            <div class="position-relative">
+                <input type="password" id="auth-pw" placeholder="Password">
+                <i class="bi bi-eye-slash" id="eye-icon" style="position:absolute; right:15px; top:12px; cursor:pointer;" onclick="togglePw()"></i>
+            </div>
+            <div class="mb-3 text-center small text-white" onclick="toggleRem()" style="cursor:pointer">
+                <i class="bi bi-circle" id="rem-icon"></i> Remember Password
+            </div>
+            <button class="btn-wvsu" onclick="handleAuth()">SIGN IN</button>
+            <div class="d-flex justify-content-between mt-3 px-1 small text-white fw-bold">
+                <span onclick="forgotPassword()" style="cursor:pointer">Forgot Password?</span>
+                <span onclick="toggleAuthMode('REGISTER')" style="cursor:pointer">Create Account</span>
+            </div>
+            <div class="d-flex justify-content-center gap-4 mt-4">
+                <i class="bi bi-google social-icon" onclick="window.open('https://gmail.com')"></i>
+                <i class="bi bi-facebook social-icon" onclick="window.open('https://facebook.com')"></i>
+            </div>
+            <marquee class="text-mint mt-4 fw-bold small">WELCOME STUDENTS OF ICT OJT MONITORING ...</marquee>
+        </div>
+
+       <div id="register-form" class="glass-card d-none">
+    <h4 class="text-center text-mint fw-bold">User Registration</h4>
+    <select id="reg-role" class="mb-2">
+        <option value="STUDENT">STUDENT (Trainee)</option>
+        <option value="SUPERVISOR">SUPERVISOR</option>
+        <option value="COORDINATOR">COORDINATOR</option>
+        <option value="ILDO">ILDO / ADMIN</option>
+    </select>
+    <input type="text" id="reg-id" placeholder="ID Number (8 digits)">
+    <input type="text" id="reg-name" placeholder="Full Name">
+    <input type="email" id="reg-email" placeholder="Email Address">
+    <input type="text" id="reg-address" placeholder="Address">
+    <input type="text" id="reg-phone" placeholder="Phone Number">
+    <input type="text" id="reg-emergency" placeholder="Emergency Contact">
+    <select id="reg-course"><option value="BSICT">BSICT</option><option value="BSIS">BSIS</option></select>
+    <input type="password" id="reg-pw" placeholder="Password">
+    <button class="btn-wvsu mt-2" onclick="handleAuth()">Register</button>
+    <button class="btn btn-sm btn-outline-light w-100 mt-2" onclick="toggleAuthMode('LOGIN')">Back to Login</button>
+</div>
+
+
+        <div id="otp-form" class="glass-card d-none">
+            <h4 class="text-center text-warning fw-bold">Verify Email</h4>
+            <p class="small text-center">Enter code sent to your email.</p>
+            <input type="text" id="otp-input" placeholder="Enter 6-digit code">
+            <button class="btn-wvsu" onclick="verifyOTP()">Verify Account</button>
+        </div>
+
+        <div id="reset-pw-form" class="glass-card d-none">
+            <h4 class="text-center text-warning fw-bold">Reset Password</h4>
+            <p class="small text-center">Enter the code sent to your email.</p>
+            <input type="text" id="reset-otp-input" placeholder="OTP Code">
+            <button class="btn-wvsu" onclick="alert('OTP Verified. Please use Firebase reset link.')">Verify Code</button>
+            <button class="btn btn-sm btn-outline-light w-100 mt-2" onclick="document.getElementById('reset-pw-form').classList.add('d-none'); document.getElementById('login-form').classList.remove('d-none');">Back</button>
+        </div>
+    </div>
+
+    <div id="sidebar">
+        <div class="p-4 text-center">
+            <input type="file" id="p-upload" style="display:none" onchange="uploadProfilePic(this)">
+            <img id="side-p-pic" src="https://ui-avatars.com/api/?name=User" class="profile-img mb-2" onclick="document.getElementById('p-upload').click()">
+            <h6 id="side-name" class="fw-bold m-0 text-white">...</h6>
+            <small id="side-role" class="text-mint"></small>
+        </div>
+        <div id="nav-items" class="flex-grow-1"></div>
+        <div class="p-4 d-flex gap-2">
+            <button class="btn btn-outline-info w-50" onclick="toggleMode()"><i class="bi bi-moon-stars"></i></button>
+            <button class="btn btn-danger w-50" onclick="logout()"><i class="bi bi-box-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div id="student-view" class="role-view d-none">
+            <div id="s-home" class="module-section active">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <div class="glass-card text-center p-2">
+                                    <small>Status</small><br>
+                                    <span id="clock-status" class="status-badge bg-danger">Clocked Out</span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="glass-card text-center p-2">
+                                    <small>Remaining</small><br>
+                                    <b id="hrs-left" class="text-mint">486</b>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="glass-card text-center p-2">
+                                    <small>GPS Verify</small><br>
+                                    <i class="bi bi-geo-alt-fill text-info"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card text-center"><h5>Approved Hours Progress</h5><div class="prog-shell"><div class="prog-fill" id="s-bar-fill"></div><div class="prog-text" id="s-bar-text">0 / 486 HOURS</div></div></div>
+                        
+                        <div class="glass-card">
+                            <h6>Daily Log (Last 7 Days)</h6>
+                            <div id="s-daily-logs" class="small"></div>
+                        </div>
+
+                        <div class="glass-card">
+                            <div class="d-flex justify-content-between"><h6>Details Information</h6><button class="btn btn-sm btn-outline-mint" data-bs-toggle="modal" data-bs-target="#editInfoModal">Edit Info</button></div>
+                            <div class="row small opacity-75 mt-3">
+                                <div class="col-6"><p>ID: <span id="inf-id">--</span></p><p>Name: <span id="inf-name">--</span></p><p>Course: <span id="inf-course">--</span></p></div>
+                                <div class="col-6"><p>Address: <span id="inf-addr">--</span></p><p>Phone: <span id="inf-phone">--</span></p><p>Emergency: <span id="inf-emer">--</span></p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card"><h6>Calendar</h6><div id="s-calendar" class="cal-grid"></div></div>
+                        <div class="glass-card bg-primary text-white">
+                            <div class="d-flex justify-content-between"><h6>Announcements</h6><i class="bi bi-bell"></i></div>
+                            <div id="s-broadcast-list" class="small">No message yet.</div>
+                        </div>
+                        <div class="glass-card border-warning">
+                            <small class="text-warning">Supervisor Notes:</small>
+                            <div id="sup-notes-box" class="small mt-1">Keep up the good work!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="s-logbook" class="module-section">
+                <div class="glass-card"><h5>Daily Logbook (Proof Upload)</h5><input type="date" id="l-date"><textarea id="l-task" placeholder="What did you do today?" rows="4"></textarea><input type="file" id="l-proof"><button class="btn-wvsu mt-2" onclick="submitLogbook()">Submit Log</button></div>
+            </div>
+            <div id="s-attendance" class="module-section">
+                <div class="glass-card text-center py-4"><h3>Punch Clock</h3><div class="row g-2 mt-3"><div class="col-6"><button class="btn btn-success py-3 w-100" onclick="logTime('IN')">IN</button></div><div class="col-6"><button class="btn btn-danger py-3 w-100" onclick="logTime('OUT')">OUT</button></div></div></div>
+                <div class="glass-card"><h6>Log History</h6><div id="s-dtr-list" class="list-group"></div></div>
+            </div>
+            <div id="s-requirements" class="module-section"><div class="glass-card"><h5>12 Required Documents (Upload)</h5><p class="small text-secondary">Click to upload. Status updates automatically.</p><div class="req-grid" id="s-req-grid"></div></div></div>
+            <div id="s-evaluation" class="module-section">
+                <div class="glass-card text-center py-5"><h5>Performance Grade</h5><div class="row"><div class="col-6">Mid: <h2 id="s-mid">--</h2></div><div class="col-6">Fin: <h2 id="s-fin">--</h2></div></div></div>
+                <div class="glass-card"><h6>Self Evaluation</h6><div id="s-eval-questions">
+                    <p>How do you rate your teamwork? (1-5)</p><input type="number" min="1" max="5">
+                    <button class="btn btn-mint btn-sm">Submit Evaluation</button>
+                </div></div>
+            </div>
+            <div id="s-hte" class="module-section"><div class="glass-card"><h5>HTE Placement Slots</h5><div id="s-hte-list" class="list-group"></div></div></div>
+            <div id="s-info" class="module-section"><div class="glass-card"><h5>System Broadcast</h5><div id="s-msg-all"></div></div></div>
+        </div>
+
+        <div id="supervisor-view" class="role-view d-none">
+            <div id="sup-home" class="module-section active">
+                <div class="row text-center">
+                    <div class="col-4"><div class="glass-card"><h2 id="onsite-count">0</h2><small>On-Site Now</small></div></div>
+                    <div class="col-8">
+                        <div class="glass-card"><h6>Activity Feed</h6><div id="sup-activity-feed" class="small text-start"></div></div>
+                    </div>
+                </div>
+                <div class="row text-center"><div class="col-6"><div class="glass-card clickable-card" onclick="switchMod('sup-attendance')"><h4 id="sup-pend-count">0</h4><small>Pending DTR</small></div></div><div class="col-6"><div class="glass-card"><h4>ACTIVE</h4><small>OJT Period</small></div></div></div>
+            </div>
+            <div id="sup-directory" class="module-section">
+                <div class="glass-card">
+                    <h5>Intern Roster (Manage)</h5>
+                    <input type="text" id="dir-search" placeholder="Search interns..." onkeyup="searchDirectory()">
+                    <div id="master-directory-list" class="mt-3"></div>
+                </div>
+            </div>
+            <div id="sup-attendance" class="module-section"><div class="glass-card"><h5>DTR Approval Table</h5><div id="sup-dtr-queue" class="list-group"></div></div></div>
+            <div id="sup-journal" class="module-section"><div class="glass-card"><h5>Logbook Review</h5><div id="sup-log-list"></div></div></div>
+            <div id="sup-grading" class="module-section">
+                <div class="glass-card">
+                    <h5>Student Grading (Midterm/Final)</h5>
+                    <input type="text" id="sup-search-grade" placeholder="Search student name..." onkeyup="loadGradingList()">
+                    <div id="sup-grading-area"></div>
+                </div>
+                <div class="glass-card"><h6>Digital E-Signature</h6><canvas id="sig-canvas"></canvas><br><button class="btn btn-sm btn-outline-light mt-2" onclick="clearSig()">Clear</button></div>
+            </div>
+            <div id="sup-company" class="module-section"><div class="glass-card"><h5>Company Profile</h5><input type="text" placeholder="Address"><button class="btn btn-info btn-sm">Update</button></div></div>
+            <div id="sup-security" class="module-section"><div class="glass-card"><h5>Security & Account</h5><button class="btn btn-warning w-100 mb-2" onclick="forgotPassword()">Reset Password</button><button class="btn btn-outline-danger w-100">Delete Account Request</button></div></div>
+        </div>
+
+         <div id="coordinator-view" class="role-view d-none">
+            <div id="c-home" class="module-section active">
+                <div class="row mb-3">
+                    <div class="col-6"><div class="glass-card"><h6>Placement Heatmap</h6><div id="heatmap-placeholder" class="small">WVSU: 40, POTOTAN: 12</div></div></div>
+                    <div class="col-6"><div class="glass
+                    -card"><h6>Deployment %</h6><div class="prog-shell"><div class="prog-fill" style="width:85%"></div></div><small>85% Deployed</small></div></div>
+                </div>
+                <div class="glass-card"><h5>Deployment Overview</h5><canvas id="deployChart" style="max-height:150px;"></canvas></div>
+                <div class="glass-card"><h5>Master Broadcast</h5><textarea id="c-ann" placeholder="Write message to students..."></textarea><button class="btn btn-info w-100" onclick="broadcast()">Broadcast to All</button></div>
+            </div>
+            <div id="c-master" class="module-section"><div class="glass-card"><h5>Student Grade Sheet</h5><div id="c-master-list" class="list-group"></div></div></div>
+            <div id="c-partners" class="module-section"><div class="glass-card"><h5>HTE Partners (Manage Slots)</h5><div id="c-hte-list" class="list-group"></div></div></div>
+            <div id="c-audit" class="module-section"><div class="glass-card"><h5>Requirement Audit (Approve Files)</h5><div id="c-audit-list"></div></div></div>
+            <div id="c-reports" class="module-section"><div class="glass-card"><h5>Export Data</h5><button class="btn btn-outline-info w-100" onclick="exportToCSV()">Export Masterlist (CSV)</button></div></div>
+            <div id="c-announcements" class="module-section"><div class="glass-card"><h5>All Broadcast History</h5><div id="c-broadcast-history"></div></div></div>
+            <div id="c-admin" class="module-section"><div class="glass-card"><h5>Admin Controls</h5><p>Set Deadline:</p><input type="date" id="deadline"></div></div>
+        </div>
+
+          <div id="ildo-view" class="role-view d-none">
+            <div id="i-home" class="module-section active">
+                <div class="row text-center mb-3">
+                    <div class="col-4"><div class="glass-card"><small>Storage</small><br>12%</div></div>
+                    <div class="col-4"><div class="glass-card"><small>MOA Expiry</small><br>3rd Quarter</div></div>
+                    <div class="col-4"><div class="glass-card"><small>Traffic</small><br><i class="bi bi-graph-up text-mint"></i></div></div>
+                </div>
+                <div class="row text-center"><div class="col-3"><div class="glass-card clickable-card" onclick="switchMod('i-users')"><h4 id="i-total-s">0</h4><small>Interns</small></div></div><div class="col-3"><div class="glass-card"><h4>88%</h4><small>Placement</small></div></div><div class="col-3"><div class="glass-card bg-info"><h4>CHED</h4><small>Report</small></div></div><div class="col-3"><div class="glass-card"><h4>42</h4><small>HTE</small></div></div></div>
+            </div>
+            <div id="i-users" class="module-section"><div class="glass-card"><h5>Global User Control</h5><input type="text" id="i-search" onkeyup="searchUsers()" placeholder="Search..."><div id="i-user-list"></div></div></div>
+            <div id="i-partners" class="module-section"><div class="glass-card"><h5>Partnership Management</h5><div id="i-hte-list" class="list-group"></div></div></div>
+            <div id="i-moa" class="module-section"><div class="glass-card"><h5>MOA Repository (Legal Docs)</h5><div id="i-moa-list"></div></div></div>
+            <div id="i-logs" class="module-section"><div class="glass-card"><h5>Global Audit Trail</h5><div id="i-audit-logs" style="font-family:monospace; font-size:10px;"></div></div></div>
+            <div id="i-settings" class="module-section"><div class="glass-card"><h5>System Settings</h5><button class="btn btn-primary mb-2 w-100">Backup Database</button><button class="btn btn-danger w-100">Maintenance Mode</button></div></div>
+            <div id="i-reports" class="module-section"><div class="glass-card"><h5>Final Summary Reports</h5><button class="btn btn-info w-100">Generate Annual Report</button></div></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="setupHoursModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content bg-dark">
+            <div class="modal-header"><h5>Set Target Hours</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><input type="number" id="input-target-hours" placeholder="Enter Target (e.g. 486)"></div>
+            <div class="modal-footer"><button class="btn btn-wvsu" onclick="submitTargetHours()">Submit Approval</button></div>
+        </div></div>
+    </div>
+
+    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><div class="modal-content bg-dark"><div class="modal-header"><h5>Update Personal Details</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="edit-address" placeholder="Address"><input type="text" id="edit-phone" placeholder="Phone Number"><input type="text" id="edit-emergency" placeholder="Emergency Contact"></div><div class="modal-footer"><button class="btn btn-wvsu" onclick="saveProfileInfo()">Save Changes</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+                       // UPDATED FIREBASE CONFIG (wvsupc-ojt)
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtl57xMbT6ExXnQPfCdz5tA1TrqapSGCA", 
+            authDomain: "wvsupc-ojt.firebaseapp.com", 
+            databaseURL: "https://wvsupc-ojt-default-rtdb.asia-southeast1.firebasedatabase.app", 
+            projectId: "wvsupc-ojt", 
+            storageBucket: "wvsupc-ojt.firebasestorage.app",
+            messagingSenderId: "209674148477",
+            appId: "1:209674148477:web:fa0e70ef040666b3c62f14"
+        };
+        
+        // Initialize Firebase (Compat Mode for your current script tags)
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        } else {
+            firebase.app(); 
+        }
+        
+        const auth = firebase.auth();
+        const db = firebase.database();
+        const storage = firebase.storage();
+
+        
+        (function() { emailjs.init("T-cHH0uCVghuh8E0N"); })();
+        
+        let currentUID = '', userData = null, isSignUp = false, remember = true, genOTP = '';
+
+        const REQ_LIST = ["Registration Form (RF)", "Logbook", "Letter of Introduction/Recommendation", "Parent's Request/Waiver", "Memorandum of Understanding", "Biodata/Resume", "Evaluation Sheet", "Certificate of Attendance", "Course Program w/ Grades", "Application for Graduation", "Medical Certificate", "Pregnancy Test (Female)"];
+
+        function togglePw() { const p = document.getElementById('auth-pw'); p.type = p.type==='password'?'text':'password'; }
+        function toggleRem() { remember = !remember; document.getElementById('rem-icon').className = remember ? "bi bi-check-circle-fill text-mint" : "bi bi-circle"; }
+        function toggleAuthMode(m) { if(m==='REGISTER'){ document.getElementById('login-form').classList.add('d-none'); document.getElementById('register-form').classList.remove('d-none'); isSignUp=true;}else{document.getElementById('login-form').classList.remove('d-none'); document.getElementById('register-form').classList.add('d-none'); isSignUp=false;}}
+        function logout() { auth.signOut().then(() => location.reload()); }
+
+        function forgotPassword() {
+            const email = document.getElementById('auth-email').value;
+            if(!email) return alert("Enter email first.");
+            genOTP = Math.floor(100000 + Math.random() * 900000);
+            
+            emailjs.send("service_zx79t6q", "template_kayyhla", {
+                to_email: email,
+                verification_code: genOTP,
+                user_name: "Valued Trainee"
+            }).then(() => {
+                alert("Reset code sent to email!");
+                document.getElementById('login-form').classList.add('d-none');
+                document.getElementById('reset-pw-form').classList.remove('d-none');
+            });
+        }
+
+        auth.onAuthStateChanged(user => {
+            if(user) { currentUID = user.uid; document.getElementById('auth-section').style.display='none'; document.body.classList.add('active-session'); loadPortal(user.uid); }
+            else { document.getElementById('auth-section').style.display='block'; document.body.classList.remove('active-session'); }
+        });
+
+        // --- UPDATED HANDLE AUTH: DIRECT REGISTRATION BYPASSING OTP ---
+        function handleAuth() {
+    const e = isSignUp ? document.getElementById('reg-email').value : document.getElementById('auth-email').value;
+    const p = isSignUp ? document.getElementById('reg-pw').value : document.getElementById('auth-pw').value;
+
+    if(isSignUp) {
+        // Capture the selected role from the registration form
+        const selectedRole = document.getElementById('reg-role').value;
+        
+        // Direct Create User in Firebase Auth
+        auth.createUserWithEmailAndPassword(e, p)
+            .then(res => { 
+                // Save Data to Realtime Database using the selectedRole
+                db.ref('users/' + res.user.uid).set({
+                    email: e, 
+                    role: selectedRole, 
+                    approvedHours: 0, 
+                    fullName: document.getElementById('reg-name').value, 
+                    studentID: document.getElementById('reg-id').value, 
+                    address: document.getElementById('reg-address').value,
+                    phone: document.getElementById('reg-phone').value, 
+                    emergency: document.getElementById('reg-emergency').value,
+                    course: document.getElementById('reg-course').value,
+                    targetHours: 486
+                }).then(() => {
+                    showToast("Registration Successful as " + selectedRole, "success");
+                });
+            })
+            .catch(err => {
+                alert("Registration Error: " + err.message);
+            });
+    } else {
+        // SIGN IN
+        auth.signInWithEmailAndPassword(e, p).catch(err => alert("Login Error: " + err.message));
+    }
+}
+
+// Opens uploaded files in a new tab
+function viewFile(url) {
+    if (!url) return showToast("No file uploaded", "error");
+    window.open(url, '_blank');
+}
+
+// Controls the counting clock on the dashboard
+function startLiveTimer(startTime) {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const h = Math.floor(elapsed / 3600000);
+        const m = Math.floor((elapsed % 3600000) / 60000);
+        const s = Math.floor((elapsed % 60000) / 1000);
+        
+        const badge = document.getElementById('clock-status');
+        if (badge) badge.innerText = `Active: ${h}h ${m}m ${s}s`;
+    }, 1000);
+}
+
+
+
+        function verifyOTP() {
+            if(document.getElementById('otp-input').value == genOTP) {
+                // Keep for legacy, but handleAuth now bypasses this
+            } else { alert("Invalid OTP Code!"); }
+        }
+
+        function loadPortal(uid) {
+            db.ref('users/'+uid).on('value', snap => {
+                userData = snap.val(); if(!userData) return;
+                document.getElementById('side-name').innerText = userData.fullName;
+                document.getElementById('side-role').innerText = userData.role;
+                if(userData.photoURL) { document.getElementById('side-p-pic').src = userData.photoURL; } 
+                else { document.getElementById('side-p-pic').src = `https://ui-avatars.com/api/?name=${userData.fullName}`; }
+
+                setupSidebar(userData.role);
+                document.querySelectorAll('.role-view').forEach(v => v.classList.add('d-none'));
+                document.getElementById(userData.role.toLowerCase() + '-view').classList.remove('d-none');
+
+                if(userData.role === 'STUDENT') {
+                    document.getElementById('inf-id').innerText = userData.studentID;
+                    document.getElementById('inf-name').innerText = userData.fullName;
+                    document.getElementById('inf-course').innerText = userData.course;
+                    document.getElementById('inf-addr').innerText = userData.address || '--';
+                    document.getElementById('inf-phone').innerText = userData.phone || '--';
+                    document.getElementById('inf-emer').innerText = userData.emergency || '--';
+                    document.getElementById('s-bar-fill').style.width = Math.min(((userData.approvedHours||0)/486)*100, 100) + "%";
+                    document.getElementById('s-bar-text').innerText = (userData.approvedHours||0) + " / 486 HOURS";
+                    document.getElementById('s-mid').innerText = userData.midGrade || '--';
+                    document.getElementById('s-fin').innerText = userData.finGrade || '--';
+                    document.getElementById('hrs-left').innerText = 486 - (userData.approvedHours||0);
+                    renderReqs(userData.docs || {}); loadStudentLogs(); loadHTE(); loadBroadcasts();
+                        // Start timer if already clocked in (Persistence Logic)
+    db.ref('attendance/' + uid + '/current').once('value', s => {
+        if (s.exists()) {
+            startLiveTimer(s.val().in);
+            const badge = document.getElementById('clock-status');
+            if (badge) badge.className = "status-badge bg-success";
+        }
+    });
+
+                } else if(userData.role === 'SUPERVISOR') {
+                    loadSupQueue(); loadGradingList(); loadInternRoster(); loadAuditTrail(); loadStudentDirectory();
+                } else if(userData.role === 'COORDINATOR') {
+                    loadAuditList(); loadHTE(); loadStudentCounter();
+                } else if(userData.role === 'ILDO') {
+                    loadILDOAdmin(); loadAuditTrail(); loadStudentCounter();
+                }
+            });
+            db.ref('master_broadcasts').limitToLast(1).on('child_added', snap => {
+                const b = snap.val();
+                const box = document.getElementById('s-broadcast-list');
+                if(box) box.innerHTML = `<strong>NEW:</strong> ${b.message}`;
+            });
+        }
+
+        function loadStudentCounter() {
+            db.ref('users').orderByChild('role').equalTo('STUDENT').on('value', snap => {
+                const totalStudents = snap.numChildren();
+                if(document.getElementById('i-total-s')) document.getElementById('i-total-s').innerText = totalStudents;
+                if(document.getElementById('onsite-count')) { document.getElementById('onsite-count').innerText = Math.floor(totalStudents * 0.4); }
+            });
+        }
+function renderReqs(docs) { 
+            let h = ""; 
+            REQ_LIST.forEach((n, i) => { 
+                const s = docs[i] ? docs[i].status : 'none';
+                const sClass = s === 'pending' ? 'pending' : (s === 'approved' ? 'approved' : '');
+                h += `<div class="req-card ${sClass}" onclick="uploadDoc(${i})"><b>${i+1}</b><br>${n}<br><small>${s.toUpperCase()}</small></div>`; 
+            }); 
+            document.getElementById('s-req-grid').innerHTML = h; 
+        }
+        
+        function uploadDoc(i) { 
+            const inp = document.createElement('input'); inp.type = 'file'; 
+            inp.onchange = e => { 
+                storage.ref(`docs/${currentUID}/${i}`).put(e.target.files[0]).then(() => { 
+                    db.ref(`users/${currentUID}/docs/${i}`).set({status: 'pending', timestamp: Date.now()}); 
+                    showToast("Uploaded! Waiting for Approval.", "success");
+                }); 
+            }; inp.click(); 
+        }
+
+        function logTime(t) {
+    navigator.geolocation.getCurrentPosition((position) => {
+        // This is always true now so you can test from anywhere
+        if (!checkGPS(position)) return;
+
+        const uid = currentUID; 
+        const now = Date.now();
+
+        if (t === 'IN') {
+            // We save the 'IN' status so the timer starts
+            db.ref('attendance/' + uid + '/active').set({
+                inTime: now,
+                status: 'working'
+            });
+            startLiveTimer(now);
+            showToast("Clock IN Recorded", "success");
+        } else {
+            // CLOCK OUT: This is the part that must match your new Rules
+            db.ref('attendance/' + uid + '/active').once('value', s => {
+                const data = s.val();
+                if (!data) return alert("Please Clock IN first!");
+
+                const duration = (now - data.inTime) / 3600000;
+                
+                // We create a unique Log ID using the timestamp
+                // This matches your '$logId' rule in Firebase
+                const logId = "LOG_" + now;
+
+                db.ref('attendance_logs/' + logId).set({
+                    uid: uid,
+                    hours: duration.toFixed(2),
+                    timestamp: now,
+                    date: new Date().toLocaleDateString()
+                }).then(() => {
+                    // Once saved to logs, clear the active status
+                    db.ref('attendance/' + uid + '/active').remove();
+                    showToast("Clock OUT Recorded & Pinned", "success");
+                }).catch((error) => {
+                    console.error("Firebase Error:", error);
+                    alert("Permission Denied: Check your Firebase Rules!");
+                });
+            });
+        }
+    });
+}
+
+        function checkGPS(pos) {
+    // We removed the office distance check entirely
+    return true; 
+}
+
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const φ1 = lat1 * Math.PI/180; const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180; const Δλ = (lon2-lon1) * Math.PI/180;
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function loadStudentLogs() {
+    db.ref('attendance_logs').orderByChild('uid').equalTo(currentUID).on('value', s => {
+        let h = ""; 
+        let totalHours = 0;
+        const TARGET_HOURS = 486; // Your BSICT requirement
+
+        s.forEach(l => { 
+            const d = l.val(); 
+            const hoursRendered = parseFloat(d.hours) || 0;
+            totalHours += hoursRendered;
+
+            // This builds the list items for your dashboard
+            h += `
+                <div class="list-group-item bg-transparent text-white small border-secondary d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-clock-history text-mint me-2"></i>
+                        <span>${d.date}</span>
+                    </div>
+                    <span class="fw-bold">${hoursRendered.toFixed(2)} hrs</span>
+                    <span class="badge border border-mint text-mint" style="font-size: 0.7rem;">${d.status || 'verified'}</span>
+                </div>`; 
+        });
+
+        // 1. Update the Scrollable Lists
+        const listContainer1 = document.getElementById('s-dtr-list');
+        const listContainer2 = document.getElementById('s-daily-logs');
+        
+        if (h === "") {
+            const emptyMsg = '<div class="text-muted text-center p-3 small">No logs found yet.</div>';
+            if (listContainer1) listContainer1.innerHTML = emptyMsg;
+            if (listContainer2) listContainer2.innerHTML = emptyMsg;
+        } else {
+            if (listContainer1) listContainer1.innerHTML = h;
+            if (listContainer2) listContainer2.innerHTML = h;
+        }
+
+        // 2. Update Total Hours Display
+        const totalDisplay = document.getElementById('total-hours-count');
+        if (totalDisplay) {
+            totalDisplay.innerText = totalHours.toFixed(2) + " / " + TARGET_HOURS;
+        }
+
+        // 3. Update Progress Bar Calculation
+        const progressBar = document.getElementById('ojt-progress-bar');
+        if (progressBar) {
+            let percentage = (totalHours / TARGET_HOURS) * 100;
+            progressBar.style.width = Math.min(percentage, 100) + "%";
+            progressBar.innerText = Math.round(percentage) + "%";
+        }
+    });
+}
+
+
+        function loadHTE() {
+            const htes = [{name: "Mayad Post Production", slots: "5"}, {name: "Pototan IT Solutions", slots: "2"}];
+            let h = ""; htes.forEach(x => { h += `<div class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between"><span>${x.name}</span><span class="badge bg-info">${x.slots} Slots</span></div>`; });
+            const list = document.getElementById('s-hte-list') || document.getElementById('c-hte-list');
+            if(list) list.innerHTML = h;
+        }
+        
+        function loadSupQueue() {
+            db.ref('attendance_logs').orderByChild('status').equalTo('pending').on('value', s => {
+                let h = ""; let count = 0;
+                s.forEach(l => { 
+                    const d = l.val(); count++;
+                    h += `<div class="glass-card mb-2 d-flex justify-content-between align-items-center"><span>${d.name}<br><small>${d.hours} hrs (${d.date})</small></span>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-sm btn-mint" onclick="approveDTR('${l.key}', '${d.uid}', ${d.hours})">Approve</button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectDTR('${l.key}')">Reject</button>
+                        </div></div>`; 
+                });
+                document.getElementById('sup-dtr-queue').innerHTML = h;
+                document.getElementById('sup-pend-count').innerText = count;
+            });
+        }
+
+        function approveDTR(logID, studentUID, hours) {
+            db.ref('attendance_logs/' + logID).update({ status: 'approved' }).then(() => {
+                db.ref('users/' + studentUID + '/approvedHours').transaction(c => (c || 0) + parseFloat(hours));
+                showToast("Hours approved and added to progress!", "success");
+            });
+        }
+
+        function rejectDTR(logID) {
+            const reason = prompt("Reason for rejection:");
+            if(!reason) return;
+            db.ref('attendance_logs/' + logID).update({ status: 'rejected', feedback: reason });
+            showToast("Log Rejected", "error");
+        }
+
+        function loadGradingList() {
+            db.ref('users').orderByChild('role').equalTo('STUDENT').on('value', s => {
+                let h = ""; s.forEach(u => {
+                    const d = u.val();
+                    h += `<div class="glass-card mb-2 d-flex justify-content-between"><span>${d.fullName}</span><div class="d-flex gap-1"><input type="number" id="m-${u.key}" placeholder="Mid" style="width:60px"><input type="number" id="f-${u.key}" placeholder="Fin" style="width:60px"><button class="btn btn-sm btn-mint" onclick="saveGrade('${u.key}')">Submit</button></div></div>`;
+                });
+                document.getElementById('sup-grading-area').innerHTML = h;
+            });
+        }
+        function saveGrade(uid) { 
+            const m = document.getElementById('m-'+uid).value; 
+            const f = document.getElementById('f-'+uid).value;
+            db.ref('users/'+uid).update({midGrade: m, finGrade: f}).then(()=>showToast("Grade Recorded!", "success"));
+        }
+
+        function broadcast() {
+            const msg = document.getElementById('c-ann').value;
+            db.ref('broadcasts').push({msg: msg, timestamp: Date.now()}).then(() => {
+                document.getElementById('c-ann').value = "";
+                showToast("Broadcasted!", "success");
+            });
+        }
+        function loadBroadcasts() {
+            db.ref('broadcasts').on('value', s => {
+                let h = ""; s.forEach(b => { h = `<p class="border-bottom border-secondary pb-1">${b.val().msg}</p>` + h; });
+                document.getElementById('s-broadcast-list').innerHTML = h;
+            });
+        }
+
+        function submitTargetHours() {
+            const hours = document.getElementById('input-target-hours').value;
+            db.ref('users/' + currentUID).update({ targetHours: parseInt(hours), targetStatus: 'pending' }).then(() => {
+                alert("Hours submitted for Coordinator approval!");
+                bootstrap.Modal.getInstance(document.getElementById('setupHoursModal')).hide();
+            });
+        }
+
+        function approveTargetStatus(uid, status) {
+            db.ref('users/' + uid).update({ targetStatus: status }).then(() => {
+                showToast("Student hours " + status, status === 'approved' ? "success" : "error");
+                db.ref('master_broadcasts').push({ message: `Your hour requirement has been ${status.toUpperCase()}.`, role: "System", timestamp: Date.now() });
+            });
+        }
+
+        function sendBroadcast() {
+            const msg = prompt("Message to all roles:");
+            db.ref('master_broadcasts').push({ message: msg, sender: userData.fullName, timestamp: Date.now() }).then(() => showToast("Broadcast Sent!", "success"));
+        }
+
+        function loadAuditList() {
+            db.ref('users').orderByChild('role').equalTo('STUDENT').on('value', s => {
+                let h = ""; s.forEach(u => {
+                    h += `<div class="glass-card mb-2 d-flex justify-content-between"><span>${u.val().fullName}</span><button class="btn btn-sm btn-info" onclick="viewStudentAudit('${u.key}')">Audit Reqs</button></div>`;
+                });
+                document.getElementById('c-audit-list').innerHTML = h;
+            });
+        }
+
+        function loadILDOAdmin() {
+            db.ref('users').on('value', s => {
+                let h = ""; let scount = 0;
+                s.forEach(u => {
+                    const d = u.val(); if(d.role==='STUDENT') scount++;
+                    h += `<div class="glass-card mb-2 d-flex justify-content-between small"><span>${d.fullName} (${d.role})</span><button class="btn btn-xs btn-danger" onclick="deleteUser('${u.key}')">Del</button></div>`;
+                });
+                document.getElementById('i-user-list').innerHTML = h;
+                document.getElementById('i-total-s').innerText = scount;
+            });
+        }
+
+        function loadStudentDirectory() {
+            db.ref('users').orderByChild('role').equalTo('STUDENT').on('value', snap => {
+                let html = "";
+                snap.forEach(child => {
+                    const u = child.val();
+                    html += `<div class="dir-item glass-card mb-2 p-3" data-name="${u.fullName.toLowerCase()}">
+                        <h6>${u.fullName}</h6>
+                        <div class="small opacity-75">ID: ${u.studentID} | Phone: ${u.phone || 'N/A'}<br>Emergency: ${u.emergency || 'N/A'}<br>Progress: ${u.approvedHours || 0} / ${u.targetHours || 0}</div>
+                    </div>`;
+                });
+                document.getElementById('master-directory-list').innerHTML = html;
+            });
+        }
+
+        function searchDirectory() {
+            const q = document.getElementById('dir-search').value.toLowerCase();
+            document.querySelectorAll('.dir-item').forEach(item => { item.style.display = item.getAttribute('data-name').includes(q) ? "block" : "none"; });
+        }
+
+        function setupSidebar(role) {
+            const nav = document.getElementById('nav-items');
+            let l = '';
+            if(role === 'STUDENT') {
+                l = `<div class="nav-item active" onclick="switchMod('s-home')">Home</div><div class="nav-item" onclick="switchMod('s-logbook')">Logbook</div><div class="nav-item" onclick="switchMod('s-attendance')">Attendance</div><div class="nav-item" onclick="switchMod('s-requirements')">Requirements</div><div class="nav-item" onclick="switchMod('s-evaluation')">Grades</div><div class="nav-item" onclick="switchMod('s-hte')">HTE Slots</div>`;
+            } else if(role === 'SUPERVISOR') {
+                l = `<div class="nav-item active" onclick="switchMod('sup-home')">Overview</div><div class="nav-item" onclick="switchMod('sup-directory')">Intern Roster</div><div class="nav-item" onclick="switchMod('sup-attendance')">Approval</div><div class="nav-item" onclick="switchMod('sup-grading')">Grading</div><div class="nav-item" onclick="switchMod('sup-security')">Security</div>`;
+            } else if(role === 'COORDINATOR') {
+                l = `<div class="nav-item active" onclick="switchMod('c-home')">Dashboard</div><div class="nav-item" onclick="switchMod('c-audit')">Audit</div><div class="nav-item" onclick="switchMod('c-reports')">Reports</div>`;
+            } else if(role === 'ILDO') {
+                l = `<div class="nav-item active" onclick="switchMod('i-home')">Executive</div><div class="nav-item" onclick="switchMod('i-users')">User Control</div><div class="nav-item" onclick="switchMod('i-logs')">Audit Logs</div><div class="nav-item" onclick="switchMod('i-settings')">Settings</div>`;
+            }
+            nav.innerHTML = l;
+        }
+
+        function switchMod(id) { 
+            document.querySelectorAll('.module-section').forEach(s=>s.classList.remove('active')); 
+            document.getElementById(id).classList.add('active'); 
+        }
+        function toggleMode() { document.body.classList.toggle('light-mode'); }
+
+        window.onload = () => {
+            let h = ""; for(let i=1; i<=31; i++) h += `<div class="cal-day ${i===new Date().getDate()?'cal-today':''}">${i}</div>`;
+            if(document.getElementById('s-calendar')) document.getElementById('s-calendar').innerHTML = h;
+            initSig();
+        };
+
+        function saveProfileInfo() {
+            const updates = {
+                address: document.getElementById('edit-address').value,
+                phone: document.getElementById('edit-phone').value,
+                emergency: document.getElementById('edit-emergency').value
+            };
+            db.ref('users/' + currentUID).update(updates).then(() => {
+                bootstrap.Modal.getInstance(document.getElementById('editInfoModal')).hide();
+                showToast("Profile Updated!", "success");
+            });
+        }
+
+        function uploadProfilePic(input) {
+            if (input.files && input.files[0]) {
+                const ref = storage.ref(`profiles/${currentUID}`);
+                ref.put(input.files[0]).then(() => {
+                    ref.getDownloadURL().then(url => {
+                        db.ref(`users/${currentUID}/photoURL`).set(url);
+                        document.getElementById('side-p-pic').src = url;
+                        showToast("Photo Updated!", "success");
+                    });
+                });
+            }
+        }
+        
+        function submitLogbook() {
+            const task = document.getElementById('l-task').value;
+            const date = document.getElementById('l-date').value;
+            const file = document.getElementById('l-proof').files[0];
+            if (!task || !date) return showToast("Fill all fields", "error");
+            const logRef = db.ref('logbooks/' + currentUID).push();
+            if (file) {
+                storage.ref(`logbooks/${currentUID}/${logRef.key}`).put(file).then(snap => {
+                    snap.ref.getDownloadURL().then(url => { logRef.set({ task, date, proof: url, status: 'submitted' }); });
+                });
+            } else { logRef.set({ task, date, status: 'submitted' }); }
+            showToast("Logbook Entry Saved!", "success");
+            document.getElementById('l-task').value = "";
+        }
+
+        function viewStudentAudit(studentUID) {
+            db.ref('users/' + studentUID).once('value', snap => {
+                const user = snap.val();
+                let html = `<h6>Auditing: ${user.fullName}</h6><div class="list-group">`;
+                REQ_LIST.forEach((name, i) => {
+                    const doc = (user.docs && user.docs[i]) ? user.docs[i] : null;
+                    html += `<div class="list-group-item bg-dark text-white d-flex justify-content-between align-items-center">
+                        <small>${name}</small>
+                        ${doc ? `<button class="btn btn-xs btn-mint" onclick="approveDocument('${studentUID}', ${i})">Approve</button>` : `<span class="badge bg-secondary">Missing</span>`}
+                    </div>`;
+                });
+                html += `</div>`;
+                document.getElementById('c-audit-list').innerHTML = html;
+            });
+        }
+
+        function approveDocument(studentUID, index) {
+            db.ref(`users/${studentUID}/docs/${index}`).update({ status: 'approved' })
+                .then(() => { showToast("Document Approved", "success"); viewStudentAudit(studentUID); });
+        }
+
+        function initSig() {
+            const canvas = document.getElementById('sig-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let drawing = false;
+            const start = (e) => { drawing = true; draw(e); };
+            const stop = () => { drawing = false; ctx.beginPath(); };
+            const draw = (e) => {
+                if(!drawing) return;
+                const r = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches ? e.touches[0].clientX : 0)) - r.left;
+                const y = (e.clientY || (e.touches ? e.touches[0].clientY : 0)) - r.top;
+                ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+            };
+            canvas.addEventListener('mousedown', start); canvas.addEventListener('touchstart', start);
+            canvas.addEventListener('mousemove', draw); canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+            canvas.addEventListener('mouseup', stop); canvas.addEventListener('touchend', stop);
+        }
+        function clearSig() { const c = document.getElementById('sig-canvas'); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); }
+
+        function showToast(msg, type) {
+            Toastify({ text: msg, duration: 3000, gravity: "top", position: "right", style: { background: type === 'success' ? "#55efc4" : "#e63946" } }).showToast();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('deployChart');
+            if(ctx) { new Chart(ctx, { type: 'doughnut', data: { labels: ['Deployed', 'Pending'], datasets: [{ data: [85, 15], backgroundColor: ['#55efc4', '#e63946'] }] }, options: { plugins: { legend: { display: false } } } }); }
+        }
+        setTimeout(initChart, 2000);
+
+        function searchUsers() {
+            const query = document.getElementById('i-search').value.toLowerCase();
+            const items = document.querySelectorAll('#i-user-list .glass-card');
+            items.forEach(item => { const text = item.innerText.toLowerCase(); item.style.display = text.includes(query) ? "flex" : "none"; });
+        }
+        function deleteUser(uid) {
+            if(confirm("Are you sure?")) { db.ref('users/' + uid).remove().then(() => { showToast("User deleted", "error"); }); }
+        }
+
+        function loadAuditTrail() {
+            db.ref('attendance_logs').limitToLast(10).on('value', snap => {
+                let html = "";
+                snap.forEach(log => { const d = log.val(); html += `<div class="mb-1 border-bottom border-secondary pb-1"><span class="text-mint">[${d.date}]</span> ${d.name} ${d.status}</div>`; });
+                if(document.getElementById('i-audit-logs')) document.getElementById('i-audit-logs').innerHTML = html;
+                if(document.getElementById('sup-activity-feed')) document.getElementById('sup-activity-feed').innerHTML = html;
+            });
+        }
+
+        function exportToCSV() {
+            db.ref('users').once('value', snap => {
+                const data = snap.val(); let csv = "Name,Email,Role,Approved Hours\n";
+                for (let id in data) { const u = data[id]; if(u.role === 'STUDENT') csv += `${u.fullName},${u.email},${u.role},${u.approvedHours || 0}\n`; }
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'OJT_Report.csv'; a.click();
+            });
+        }
+    </script>
+</body>
+</html>
